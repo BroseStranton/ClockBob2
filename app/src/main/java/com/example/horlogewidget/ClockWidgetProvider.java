@@ -237,16 +237,38 @@ public void onReceive(Context context, Intent intent) {
     }
 
     /** Dessine un texte centre dans sa bande, a la plus grande taille qui tient. */
-    private static void drawFit(Canvas canvas, String text, Typeface tf,
+        private static void drawFit(Canvas canvas, String text, Typeface tf,
                                 int w, int bandH, int yOffset, Paint p) {
         p.setTypeface(tf);
+        // Chiffres de meme largeur si la police sait le faire (comme TextClock).
+        p.setFontFeatureSettings("tnum");
         android.graphics.Rect b = new android.graphics.Rect();
 
-        // Mesure a taille de reference, sur l'encre reelle du texte
-        // (et non sur la hauteur de ligne de la police).
         float size = 200f;
         p.setTextSize(size);
-        p.getTextBounds(text, 0, text.length(), b);
+
+        // Chiffre le plus large de cette police.
+        char widest = '0';
+        float widestW = 0f;
+        for (char c = '0'; c <= '9'; c++) {
+            float cw = p.measureText(String.valueOf(c));
+            if (cw > widestW) {
+                widestW = cw;
+                widest = c;
+            }
+        }
+
+        // Texte de reference : tous les chiffres remplaces par le plus large.
+        // Taille et hauteur sont calculees dessus, donc elles ne varient plus
+        // d'une minute a l'autre.
+        StringBuilder sb = new StringBuilder();
+        for (int i = 0; i < text.length(); i++) {
+            char c = text.charAt(i);
+            sb.append((c >= '0' && c <= '9') ? widest : c);
+        }
+        String ref = sb.toString();
+
+        p.getTextBounds(ref, 0, ref.length(), b);
         float tw = Math.max(1, b.width());
         float th = Math.max(1, b.height());
 
@@ -256,12 +278,32 @@ public void onReceive(Context context, Intent intent) {
             size = 1f;
         }
         p.setTextSize(size);
-        p.getTextBounds(text, 0, text.length(), b);
+        p.getTextBounds(ref, 0, ref.length(), b);
 
-        // Centrage horizontal et vertical sur le texte reel.
-        float x = (w - b.width()) / 2f - b.left;
+        // Largeur d'une case de chiffre a la taille finale.
+        float cell = p.measureText(String.valueOf(widest));
+        float total = 0f;
+        for (int i = 0; i < text.length(); i++) {
+            char c = text.charAt(i);
+            total += (c >= '0' && c <= '9') ? cell : p.measureText(String.valueOf(c));
+        }
+
+        float x = (w - total) / 2f;
         float baseline = yOffset + bandH / 2f - (b.top + b.bottom) / 2f;
-        canvas.drawText(text, x, baseline, p);
+
+        // Dessin caractere par caractere : chaque chiffre centre dans sa case.
+        for (int i = 0; i < text.length(); i++) {
+            char c = text.charAt(i);
+            String s = String.valueOf(c);
+            float cw = p.measureText(s);
+            if (c >= '0' && c <= '9') {
+                canvas.drawText(s, x + (cell - cw) / 2f, baseline, p);
+                x += cell;
+            } else {
+                canvas.drawText(s, x, baseline, p);
+                x += cw;
+            }
+        }
     }
 
     // ---------- Compte a rebours d'une minute ----------
