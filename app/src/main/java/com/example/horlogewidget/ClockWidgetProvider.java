@@ -96,6 +96,7 @@ public void onReceive(Context context, Intent intent) {
     boolean system = AppWidgetManager.ACTION_APPWIDGET_UPDATE.equals(action)
             || Intent.ACTION_BOOT_COMPLETED.equals(action)
             || Intent.ACTION_TIME_CHANGED.equals(action)
+            || "android.intent.action.TIME_SET".equals(action)
             || Intent.ACTION_TIMEZONE_CHANGED.equals(action)
             || Intent.ACTION_MY_PACKAGE_REPLACED.equals(action)
             || Intent.ACTION_DATE_CHANGED.equals(action);
