@@ -19,7 +19,7 @@ import java.util.List;
  * Liste des fontes installées (FontStore), une par ligne, avec un bouton
  * « Supprimer » au bout de chaque ligne. La confirmation Oui/Non passe par
  * un AlertDialog standard. Après une suppression on reste sur cette fenêtre,
- * pour pouvoir en supprimer d'autres ; « Annuler » referme tout.
+ * pour pouvoir en supprimer d'autres ; « Fermer » referme la fenêtre.
  */
 public class DeleteFontActivity extends Activity {
 
