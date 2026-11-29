@@ -4,7 +4,7 @@
 
     <!-- Écran de paramètres -->
     <string name="settings_title">Paramètres</string>
-    <string name="settings_warning">TrueType (.ttf), OpenType (.otf) ou une collection (.ttc).\nTout ce que cet appareil ne peut pas lire comme une fonte est refusé.</string>
+    <string name="settings_warning">TrueType (.ttf) - OpenType (.otf)</string>
     <string name="choose_font_help">Chaque champ : choisir une police</string>
     <string name="label_time_font">Heure</string>
     <string name="label_date_font">Date</string>
