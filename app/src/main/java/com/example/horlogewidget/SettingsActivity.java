@@ -20,7 +20,7 @@ import java.util.List;
 /**
  * Écran de paramètres (conforme au mockup) : avertissement, sélection de la
  * fonte de l'heure et de la date (listes déroulantes), import d'une fonte
- * par le sélecteur de fichiers, puis Appliquer / Par défaut / Fermer.
+ * par le sélecteur de fichiers, puis Valider / Réinitialiser / Fontes / Fermer.
  *
  * L'import se fait dès le choix du fichier : le fichier est copié dans le
  * stockage interne et validé immédiatement (FontStore), puis il apparaît
