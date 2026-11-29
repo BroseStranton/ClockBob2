@@ -8,9 +8,9 @@ android {
 
     defaultConfig {
         applicationId "com.example.horlogewidget"
-        minSdk 26        // texte auto-ajustable (autoSizeText) disponible des l'API 26
+        minSdk 26        // Android 8.0 minimum
         targetSdk 29     // Android 10
-        versionCode 20261120 // Build
+        versionCode 20261129 // Build
         versionName "1.0"	//version
     }
 
