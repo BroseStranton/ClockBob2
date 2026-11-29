@@ -15,7 +15,7 @@
 	<!-- … ces trois petit point c'est un peu petit -->
     <string name="btn_apply">Valider</string>
     <string name="btn_reset">Réinitialiser</string>
-    <string name="btn_close">Annuler</string>
+    
 
     <!-- Listes -->
     <string name="entry_default_font">Par défaut (système)</string>
@@ -29,10 +29,8 @@
 
     <!-- Content descriptions du widget (inchangés) -->
     <string name="cd_time">Heure</string>
-    <string name="cd_date">Date</string>
 
-    <!-- Conservé pour compatibilité éventuelle (plus référencé par le layout) -->
-    <string name="hint_file_field">Fonte à importer (.ttf, .otf, .ttc)</string>
+
 
     <!-- Pour la nouvelle fenêtre de suppression des fontes -->
 <string name="label_manage_fonts">Fontes</string>
