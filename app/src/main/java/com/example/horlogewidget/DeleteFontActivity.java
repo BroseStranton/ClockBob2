@@ -104,10 +104,8 @@ public class DeleteFontActivity extends Activity {
             FontStore.prefsPut(this, FontStore.KEY_DATE_FONT, "");
         }
         if (usedAsTime || usedAsDate) {
-            // Demande au provider de redessiner le widget immédiatement :
-            // il retombera sur la fonte système.
-            sendBroadcast(new Intent(AppWidgetManager.ACTION_APPWIDGET_UPDATE)
-                    .setComponent(new ComponentName(this, ClockWidgetProvider.class)));
+            // Redessine le widget tout de suite : il retombera sur la fonte systeme.
+            ClockWidgetProvider.pushAll(this);
         }
 
         rebuildList();
