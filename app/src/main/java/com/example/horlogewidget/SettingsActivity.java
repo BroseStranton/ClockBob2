@@ -107,7 +107,29 @@ public class SettingsActivity extends Activity {
         return (dot > 0) ? fileName.substring(0, dot) : fileName;
     }
 
-    private void reloadSpinners() {
+       private void reloadSpinners() {
+        reloadSpinners(true);
+    }
+
+    /**
+     * Reconstruit les deux listes.
+     * keepCurrent = true : garde les choix affiches a l'ecran (meme non valides).
+     * keepCurrent = false : revient aux valeurs enregistrees.
+     */
+    private void reloadSpinners(boolean keepCurrent) {
+        String wantTime = FontStore.prefsGet(this, FontStore.KEY_TIME_FONT);
+        String wantDate = FontStore.prefsGet(this, FontStore.KEY_DATE_FONT);
+        if (keepCurrent && spinnerTime.getAdapter() != null) {
+            int pt = spinnerTime.getSelectedItemPosition();
+            int pd = spinnerDate.getSelectedItemPosition();
+            if (pt >= 0 && pt < timeValues.size()) {
+                wantTime = timeValues.get(pt);
+            }
+            if (pd >= 0 && pd < dateValues.size()) {
+                wantDate = dateValues.get(pd);
+            }
+        }
+
         List<String> stored = FontStore.listFontNames(this);
 
         timeValues.clear();
@@ -128,8 +150,8 @@ public class SettingsActivity extends Activity {
         spinnerTime.setAdapter(adapter);
         spinnerDate.setAdapter(adapter);
 
-        spinnerTime.setSelection(indexOf(timeValues, FontStore.prefsGet(this, FontStore.KEY_TIME_FONT)));
-        spinnerDate.setSelection(indexOf(dateValues, FontStore.prefsGet(this, FontStore.KEY_DATE_FONT)));
+        spinnerTime.setSelection(indexOf(timeValues, wantTime));
+        spinnerDate.setSelection(indexOf(dateValues, wantDate));
     }
 
     private static int indexOf(List<String> values, String wanted) {
@@ -250,7 +272,7 @@ public class SettingsActivity extends Activity {
     private void resetSettings() {
         FontStore.prefsPut(this, FontStore.KEY_TIME_FONT, "");
         FontStore.prefsPut(this, FontStore.KEY_DATE_FONT, "");
-        reloadSpinners();
+        reloadSpinners(false);
         ClockWidgetProvider.pushAll(this);
          ClockWidgetProvider.scheduleTick(this);
         Toast.makeText(this, getString(R.string.toast_applied), Toast.LENGTH_SHORT).show();
