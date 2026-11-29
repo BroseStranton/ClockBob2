@@ -9,7 +9,7 @@
         android:label="@string/app_name"
         android:icon="@mipmap/ic_launcher">
 
-        <!-- Écran de paramètres (mockup) : lancé au tap sur le widget -->
+        <!-- Écran de paramètres : lancé depuis l'icône de l'application -->
         <activity
             android:name=".SettingsActivity"
             android:exported="true"
