@@ -345,8 +345,12 @@ public void onReceive(Context context, Intent intent) {
             // Alarme exacte (nominalement, une fois par minute).
             am.setExactAndAllowWhileIdle(AlarmManager.ELAPSED_REALTIME, trigger, pi);
         } catch (SecurityException e) {
-            // Android a refuse l'alarme exacte : repli sur une alarme approximative.
-            am.setAndAllowWhileIdle(AlarmManager.ELAPSED_REALTIME, trigger, pi);
+            // Android a refuse l'alarme exacte : repli reellement approximatif.
+            // setWindow() ne demande aucune permission et laisse le systeme
+            // decaler le declenchement de quelques minutes si besoin. La chaine
+            // d'alarmes continue ainsi de vivre, avec une heure parfois legèrement
+            // retardee, ce qui reste preferable a un widget fige.
+            am.setWindow(AlarmManager.ELAPSED_REALTIME, trigger, 10 * 60000, pi);
         }
     }
 
