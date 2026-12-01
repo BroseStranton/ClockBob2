@@ -222,20 +222,9 @@ public class SettingsActivity extends Activity {
                 final int msg = messageRes;
                 final boolean ok = imported || existing != null;
 
-                runOnUiThread(new Runnable() {
-                    @Override
-                    public void run() {
-                        if (isFinishing()) {
-                            return;
-                        }
-                        editFileName.setText(shown);
-                        if (imported) {
-                            reloadSpinners();
-                        }
-                        Toast.makeText(SettingsActivity.this, getString(msg),
-                                ok ? Toast.LENGTH_SHORT : Toast.LENGTH_LONG).show();
-                    }
-                });
+                            // Fonte importee : le champ de chargement repart a vide.
+                            // Sinon (doublon ou erreur) : on affiche le nom concerne.
+                            editFileName.setText(imported ? "" : shown);
             }
         }).start();
     }
