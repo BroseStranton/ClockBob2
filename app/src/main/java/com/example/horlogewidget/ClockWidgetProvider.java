@@ -142,7 +142,7 @@ public void onReceive(Context context, Intent intent) {
 
         for (int id : ids) {
                         // Dimensions reelles de CE widget, sur-echantillonnees pour la nettete.
-            // Plafonnees a 1600 px : au-dela, l'image depasse la limite d'envoi
+            
             // IPC (~1 Mo) de RemoteViews et la mise a jour echoue silencieusement.
             Bundle opts = mgr.getAppWidgetOptions(id);
             // Telephone en portrait : largeur = MIN_WIDTH, hauteur = MAX_HEIGHT.
@@ -152,8 +152,15 @@ public void onReceive(Context context, Intent intent) {
             if (hDp <= 0) hDp = 48;
             float wPx = wDp * density * OVERSAMPLE;
             float hPx = hDp * density * OVERSAMPLE;
-            // Si trop grand, on reduit en gardant les proportions du widget.
-            float shrink = Math.min(1f, Math.min(1600f / wPx, 900f / hPx));
+            // Une bitmap ARGB_8888 occupe 4 octets par pixel. La limite d'envoi
+            // IPC (binder) est d'environ 1 Mo par transaction : on garde une
+            // marge et on plafonne la bitmap a ~700 Ko, en conservant les
+            // proportions du widget. Au-dela, la mise a jour echouerait.
+            float maxBytes = 700f * 1024f;
+            float shrink = (float) Math.sqrt(maxBytes / (4f * wPx * hPx));
+            if (shrink > 1f) {
+                shrink = 1f;
+            }
             int w = Math.max(100, (int) (wPx * shrink));
             int h = Math.max(50, (int) (hPx * shrink));
 
