@@ -219,12 +219,28 @@ public class SettingsActivity extends Activity {
                 final boolean imported = (stored != null);
                 final String shown = imported ? displayName(stored)
                         : (existing != null ? displayName(existing) : "");
+                final String fullName = imported ? stored
+                        : (existing != null ? existing : "");
                 final int msg = messageRes;
                 final boolean ok = imported || existing != null;
 
-                            // Fonte importee : le champ de chargement repart a vide.
-                            // Sinon (doublon ou erreur) : on affiche le nom concerne.
-                            editFileName.setText(imported ? "" : shown);
+                // Retour a l'interface : le champ et les toasts ne peuvent etre
+                // touches que depuis le thread de l'interface.
+                runOnUiThread(new Runnable() {
+                    @Override
+                    public void run() {
+                        if (isFinishing()) {
+                            return;
+                        }
+                        editFileName.setText(shown);
+                        if (imported) {
+                            reloadSpinners();
+                        }
+                        Toast.makeText(SettingsActivity.this,
+                                ok ? getString(msg, fullName) : getString(msg),
+                                Toast.LENGTH_LONG).show();
+                    }
+                });
             }
         }).start();
     }
