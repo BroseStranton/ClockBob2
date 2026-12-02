@@ -21,9 +21,9 @@
     <string name="entry_default_font">Par défaut (système)</string>
 
     <!-- Toasts (inchangés) -->
-    <string name="toast_imported">Fonte importée ✓</string>
+    <string name="toast_imported">Police %1$s installée ✓</string>
     <string name="toast_invalid">Fichier refusé : ce n\'est pas une fonte lisible par Android.</string>
-    <string name="toast_copied">Fonte déjà présente : import ignoré.</string>
+    <string name="toast_copied">Police %1$s déjà présente : import ignoré.</string>
     <string name="toast_error">Impossible d\'importer ce fichier.</string>
     <string name="toast_applied">Réglages appliqués ✓</string>
 
