@@ -260,21 +260,29 @@ public class SettingsActivity extends Activity {
     // ---------- Boutons du bas ----------
 
     private void applySettings() {
-        FontStore.prefsPut(this, FontStore.KEY_TIME_FONT,
-                timeValues.get(spinnerTime.getSelectedItemPosition()));
-        FontStore.prefsPut(this, FontStore.KEY_DATE_FONT,
-                dateValues.get(spinnerDate.getSelectedItemPosition()));
+        int posTime = spinnerTime.getSelectedItemPosition();
+        int posDate = spinnerDate.getSelectedItemPosition();
+        // Listes pas encore remplies : rien a appliquer.
+        if (posTime < 0 || posDate < 0) {
+            return;
+        }
+        FontStore.prefsPut(this, FontStore.KEY_TIME_FONT, timeValues.get(posTime));
+        FontStore.prefsPut(this, FontStore.KEY_DATE_FONT, dateValues.get(posDate));
         ClockWidgetProvider.pushAll(this);
-         ClockWidgetProvider.scheduleTick(this); 
+        ClockWidgetProvider.scheduleTick(this);
         Toast.makeText(this, getString(R.string.toast_applied), Toast.LENGTH_SHORT).show();
     }
 
-    private void resetSettings() {
+        private void resetSettings() {
+        // Listes pas encore remplies : rien a reinitialiser.
+        if (timeValues.isEmpty() || dateValues.isEmpty()) {
+            return;
+        }
         FontStore.prefsPut(this, FontStore.KEY_TIME_FONT, "");
         FontStore.prefsPut(this, FontStore.KEY_DATE_FONT, "");
         reloadSpinners(false);
         ClockWidgetProvider.pushAll(this);
-         ClockWidgetProvider.scheduleTick(this);
+        ClockWidgetProvider.scheduleTick(this);
         Toast.makeText(this, getString(R.string.toast_applied), Toast.LENGTH_SHORT).show();
     }
 }
