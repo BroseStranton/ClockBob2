@@ -208,12 +208,7 @@ public class SettingsActivity extends Activity {
                 } catch (RuntimeException e) {
                     messageRes = R.string.toast_error;
                 } finally {
-                    if (in != null) {
-                        try {
-                            in.close();
-                        } catch (IOException ignored) {
-                        }
-                    }
+                    // Rien : FontStore.importFont() ferme deja le flux.
                 }
 
                 final boolean imported = (stored != null);
