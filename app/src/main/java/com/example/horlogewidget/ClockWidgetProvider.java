@@ -51,10 +51,7 @@ public class ClockWidgetProvider extends AppWidgetProvider {
     /** Sur-echantillonnage du rendu, pour la nettete. */
     private static final float OVERSAMPLE = 1.5f;
 
-     private static final String[] JOURS = {"LUN", "MAR", "MER", "JEU", "VEN", "SAM", "DIM"};
-    private static final String[] MOIS = {
-        "JAN", "F\u00c9V", "MAR", "AVR", "MAI", "JUIN",
-        "JUIL", "AO\u00dbT", "SEP", "OCT", "NOV", "D\u00c9C"};
+
 
     private static final Map<String, Bitmap> CACHE = new LinkedHashMap<String, Bitmap>(8, 0.75f, true) {
         @Override
@@ -132,11 +129,13 @@ public void onReceive(Context context, Intent intent) {
         // L'heure suit le reglage 12 h / 24 h du telephone.
         String timePattern = DateFormat.is24HourFormat(context) ? "HH:mm" : "h:mm a";
         String timeText = new SimpleDateFormat(timePattern, locale).format(now);
-        Calendar cal = Calendar.getInstance();
-        // Lundi (DAY_OF_WEEK == 2) doit donner l'index 0 : décalage de 5, modulo 7.
-        String dateText = JOURS[(cal.get(Calendar.DAY_OF_WEEK) + 5) % 7]
+                Calendar cal = Calendar.getInstance();
+        // Abréviations fournies par la locale du téléphone, sans point final
+        // (le français donne "ven." / "janv." : on retire le point et on
+        // passe en majuscules pour obtenir "VEN 4 JAN").
+        String dateText = shortName(cal, Calendar.DAY_OF_WEEK, locale)
                 + " " + cal.get(Calendar.DAY_OF_MONTH)
-                + " " + MOIS[cal.get(Calendar.MONTH)];
+                + " " + shortName(cal, Calendar.MONTH, locale);
 
         float density = context.getResources().getDisplayMetrics().density;
 
@@ -212,7 +211,19 @@ public void onReceive(Context context, Intent intent) {
         return PendingIntent.getActivity(context, CLICK_REQUEST_CODE, intent,
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
     }
-
+    
+    /** Abréviation locale d'un champ (jour, mois) sans point final, en majuscules. */
+    private static String shortName(Calendar cal, int field, Locale locale) {
+        String s = cal.getDisplayName(field, Calendar.SHORT, locale);
+        if (s == null) {
+            return "";
+        }
+        if (s.endsWith(".")) {
+            s = s.substring(0, s.length() - 1);
+        }
+        return s.toUpperCase(locale);
+    }
+    
     // ---------- Rendu ----------
 
     /** Heure + date dans une seule bitmap : bande 5/7 pour l'heure, 2/7 pour la date. */
