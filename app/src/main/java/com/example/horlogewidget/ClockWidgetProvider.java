@@ -126,6 +126,8 @@ public void onReceive(Context context, Intent intent) {
         }
         Typeface timeFont = cachedFont(context, FontStore.prefsGet(context, FontStore.KEY_TIME_FONT));
         Typeface dateFont = cachedFont(context, FontStore.prefsGet(context, FontStore.KEY_DATE_FONT));
+        boolean timeBold = FontStore.prefsGetBool(context, FontStore.KEY_TIME_BOLD);
+        boolean dateBold = FontStore.prefsGetBool(context, FontStore.KEY_DATE_BOLD);
 
         Date now = new Date();
         Locale locale = Locale.getDefault();
@@ -164,7 +166,8 @@ public void onReceive(Context context, Intent intent) {
             int w = Math.max(100, (int) (wPx * shrink));
             int h = Math.max(50, (int) (hPx * shrink));
 
-            Bitmap bitmap = render(w, h, timeText, timeFont, dateText, dateFont);
+            Bitmap bitmap = render(w, h, timeText, timeFont, timeBold,
+                    dateText, dateFont, dateBold);
 
             RemoteViews views = new RemoteViews(context.getPackageName(), R.layout.widget_clock);
             views.setImageViewBitmap(R.id.img_clock, bitmap);
@@ -216,10 +219,10 @@ public void onReceive(Context context, Intent intent) {
     // ---------- Rendu ----------
 
     /** Heure + date dans une seule bitmap : bande 5/7 pour l'heure, 2/7 pour la date. */
-    static Bitmap render(int w, int h, String timeText, Typeface timeFont,
-                         String dateText, Typeface dateFont) {
+    static Bitmap render(int w, int h, String timeText, Typeface timeFont, boolean timeBold,
+                         String dateText, Typeface dateFont, boolean dateBold) {
         String key = w + "|" + h + "|" + timeText + "|" + dateText + "|"
-                + timeFont + "|" + dateFont;
+                + timeFont + "|" + dateFont + "|" + timeBold + "|" + dateBold;
         synchronized (CACHE) {
             Bitmap cached = CACHE.get(key);
             if (cached != null) {
@@ -230,13 +233,10 @@ public void onReceive(Context context, Intent intent) {
         // semi-transparent (58 %) defini dans widget_background.xml.
         Bitmap bmp = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
         Canvas canvas = new Canvas(bmp);
-        Paint p = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
 
         int hTime = (int) (h * TIME_BAND);
-        p.setColor(TIME_COLOR);
-        drawFit(canvas, timeText, timeFont, w, hTime, 0, p);
-        p.setColor(DATE_COLOR);
-        drawFit(canvas, dateText, dateFont, w, h - hTime, hTime, p);
+        drawFit(canvas, timeText, w, hTime, 0, textPaint(timeFont, timeBold, TIME_COLOR));
+        drawFit(canvas, dateText, w, h - hTime, hTime, textPaint(dateFont, dateBold, DATE_COLOR));
 
         synchronized (CACHE) {
             CACHE.put(key, bmp);
@@ -244,10 +244,32 @@ public void onReceive(Context context, Intent intent) {
         return bmp;
     }
 
+    /**
+     * Pinceau d'un champ. Un pinceau neuf par champ : le reglage de graisse de
+     * l'heure ne peut pas deborder sur la date.
+     */
+    private static Paint textPaint(Typeface tf, boolean bold, int color) {
+        Paint p = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
+        p.setColor(color);
+        if (!bold) {
+            p.setTypeface(tf);
+        } else if (tf == null) {
+            // Police systeme : Android fournit directement sa version grasse.
+            p.setTypeface(Typeface.DEFAULT_BOLD);
+        } else {
+            p.setTypeface(tf);
+            // Police variable : on regle son axe de graisse (700 = gras).
+            // Sans axe "wght", le reglage est refuse : gras simule par Android.
+            if (!p.setFontVariationSettings("'wght' 700")) {
+                p.setFakeBoldText(true);
+            }
+        }
+        return p;
+    }
+
     /** Dessine un texte centre dans sa bande, a la plus grande taille qui tient. */
-        private static void drawFit(Canvas canvas, String text, Typeface tf,
+        private static void drawFit(Canvas canvas, String text,
                                 int w, int bandH, int yOffset, Paint p) {
-        p.setTypeface(tf);
         // Chiffres de meme largeur si la police sait le faire (comme TextClock).
         p.setFontFeatureSettings("tnum");
         android.graphics.Rect b = new android.graphics.Rect();

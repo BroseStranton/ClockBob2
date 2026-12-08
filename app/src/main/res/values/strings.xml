@@ -9,6 +9,9 @@
     <string name="label_time_font">Heure</string>
     <string name="label_date_font">Date</string>
     <string name="label_add_font">Ajouter une police</string>
+    <string name="label_bold">G</string>
+    <string name="cd_time_bold">Heure en gras</string>
+    <string name="cd_date_bold">Date en gras</string>
 
     <!-- Boutons -->
     <string name="btn_browse">...</string>

@@ -39,6 +39,9 @@ public final class FontStore {
     public static final String PREFS = "clockbob_prefs";
     public static final String KEY_TIME_FONT = "time_font";
     public static final String KEY_DATE_FONT = "date_font";
+    /** SharedPreferences : true = champ affiché en gras. */
+    public static final String KEY_TIME_BOLD = "time_bold";
+    public static final String KEY_DATE_BOLD = "date_bold";
 
     private static final String DIR_NAME = "fonts";
     private static final String TEMP_NAME = "import.tmp";
@@ -335,5 +338,14 @@ private static byte[] sha256(File f) throws IOException {
     public static void prefsPut(Context context, String key, String value) {
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
                 .edit().putString(key, value).apply();
+    }
+
+    public static boolean prefsGetBool(Context context, String key) {
+        return context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean(key, false);
+    }
+
+    public static void prefsPutBool(Context context, String key, boolean value) {
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+                .edit().putBoolean(key, value).apply();
     }
 }

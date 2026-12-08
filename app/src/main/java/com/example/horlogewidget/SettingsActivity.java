@@ -8,6 +8,7 @@ import android.provider.OpenableColumns;
 import android.view.View;
 import android.widget.ArrayAdapter;
 import android.widget.Button;
+import android.widget.CheckBox;
 import android.widget.EditText;
 import android.widget.Spinner;
 import android.widget.Toast;
@@ -34,6 +35,8 @@ public class SettingsActivity extends Activity {
     private Spinner spinnerTime;
     private Spinner spinnerDate;
     private EditText editFileName;
+    private CheckBox checkTimeBold;
+    private CheckBox checkDateBold;
 
     /** Correspondance position de la liste -> nom de fichier stocké ("" = système). */
     private List<String> timeValues = new ArrayList<String>();
@@ -47,6 +50,11 @@ public class SettingsActivity extends Activity {
         spinnerTime = (Spinner) findViewById(R.id.spinner_time_font);
         spinnerDate = (Spinner) findViewById(R.id.spinner_date_font);
         editFileName = (EditText) findViewById(R.id.edit_file_name);
+
+        checkTimeBold = (CheckBox) findViewById(R.id.check_time_bold);
+        checkDateBold = (CheckBox) findViewById(R.id.check_date_bold);
+        checkTimeBold.setChecked(FontStore.prefsGetBool(this, FontStore.KEY_TIME_BOLD));
+        checkDateBold.setChecked(FontStore.prefsGetBool(this, FontStore.KEY_DATE_BOLD));
 
         Button btnBrowse = (Button) findViewById(R.id.btn_browse);
         Button btnApply = (Button) findViewById(R.id.btn_apply);
@@ -268,6 +276,8 @@ public class SettingsActivity extends Activity {
         }
         FontStore.prefsPut(this, FontStore.KEY_TIME_FONT, timeValues.get(posTime));
         FontStore.prefsPut(this, FontStore.KEY_DATE_FONT, dateValues.get(posDate));
+        FontStore.prefsPutBool(this, FontStore.KEY_TIME_BOLD, checkTimeBold.isChecked());
+        FontStore.prefsPutBool(this, FontStore.KEY_DATE_BOLD, checkDateBold.isChecked());
         ClockWidgetProvider.pushAll(this);
         ClockWidgetProvider.scheduleTick(this);
         Toast.makeText(this, getString(R.string.toast_applied), Toast.LENGTH_SHORT).show();
@@ -280,6 +290,10 @@ public class SettingsActivity extends Activity {
         }
         FontStore.prefsPut(this, FontStore.KEY_TIME_FONT, "");
         FontStore.prefsPut(this, FontStore.KEY_DATE_FONT, "");
+        FontStore.prefsPutBool(this, FontStore.KEY_TIME_BOLD, false);
+        FontStore.prefsPutBool(this, FontStore.KEY_DATE_BOLD, false);
+        checkTimeBold.setChecked(false);
+        checkDateBold.setChecked(false);
         reloadSpinners(false);
         ClockWidgetProvider.pushAll(this);
         ClockWidgetProvider.scheduleTick(this);
