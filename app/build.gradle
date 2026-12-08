@@ -14,15 +14,6 @@ android {
         versionName "1.0"	//version
     }
 
-    signingConfigs {
-    debug {
-        storeFile file("clockbob.keystore")
-        storePassword System.getenv("KEYSTORE_PASSWORD")
-        keyAlias "clockbob"
-        keyPassword System.getenv("KEYSTORE_PASSWORD")
-    }
-}
-
     buildTypes {
         release {
             minifyEnabled false
