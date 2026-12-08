@@ -256,7 +256,7 @@ private static byte[] sha256(File f) throws IOException {
         // Essai réel : c'est l'appareil qui a le dernier mot.
         Typeface test;
         try {
-            test = Typeface.createFromFile(tmp);
+            test = new Typeface.Builder(tmp).build();
         } catch (RuntimeException e) {
             test = null;
         }
@@ -315,7 +315,7 @@ private static byte[] sha256(File f) throws IOException {
             return null;
         }
         try {
-            return Typeface.createFromFile(f);
+        return new Typeface.Builder(f).build();
         } catch (RuntimeException e) {
             return null;
         }
