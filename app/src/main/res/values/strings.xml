@@ -17,8 +17,7 @@
     <string name="cd_date_bold">Date en gras</string>
 
     <!-- Boutons -->
-    <string name="btn_browse">...</string>
-	<!-- … ces trois petit point c'est un peu petit -->
+    <string name="cd_add_font">Ajouter une fonte</string>
     <string name="btn_apply">Valider</string>
     <string name="btn_reset">Réinitialiser</string>
     

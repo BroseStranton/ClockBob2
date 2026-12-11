@@ -64,7 +64,7 @@ public class SettingsActivity extends Activity {
         linkExclusive(checkTimeSemi, checkTimeBold);
         linkExclusive(checkDateSemi, checkDateBold);
 
-        Button btnBrowse = (Button) findViewById(R.id.btn_browse);
+        View btnBrowse = findViewById(R.id.btn_browse);
         Button btnApply = (Button) findViewById(R.id.btn_apply);
         Button btnReset = (Button) findViewById(R.id.btn_reset);
         Button btnFermer = (Button) findViewById(R.id.btn_fermer);

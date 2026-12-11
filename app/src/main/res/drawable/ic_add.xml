@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Gros "+" épais, même rouge que les chevrons (cb_chevron = #E53935) -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="30dp"
+    android:height="30dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="@color/cb_chevron"
+        android:pathData="M9.5,2h5v7.5h7.5v5h-7.5v7.5h-5v-7.5h-7.5v-5h7.5z" />
+</vector>
