@@ -126,8 +126,8 @@ public void onReceive(Context context, Intent intent) {
         }
         Typeface timeFont = cachedFont(context, FontStore.prefsGet(context, FontStore.KEY_TIME_FONT));
         Typeface dateFont = cachedFont(context, FontStore.prefsGet(context, FontStore.KEY_DATE_FONT));
-        boolean timeBold = FontStore.prefsGetBool(context, FontStore.KEY_TIME_BOLD);
-        boolean dateBold = FontStore.prefsGetBool(context, FontStore.KEY_DATE_BOLD);
+        int timeWeight = weightOf(context, FontStore.KEY_TIME_BOLD, FontStore.KEY_TIME_SEMI);
+        int dateWeight = weightOf(context, FontStore.KEY_DATE_BOLD, FontStore.KEY_DATE_SEMI);
 
         Date now = new Date();
         Locale locale = Locale.getDefault();
@@ -166,8 +166,8 @@ public void onReceive(Context context, Intent intent) {
             int w = Math.max(100, (int) (wPx * shrink));
             int h = Math.max(50, (int) (hPx * shrink));
 
-            Bitmap bitmap = render(w, h, timeText, timeFont, timeBold,
-                    dateText, dateFont, dateBold);
+            Bitmap bitmap = render(w, h, timeText, timeFont, timeWeight,
+                    dateText, dateFont, dateWeight);
 
             RemoteViews views = new RemoteViews(context.getPackageName(), R.layout.widget_clock);
             views.setImageViewBitmap(R.id.img_clock, bitmap);
@@ -219,10 +219,10 @@ public void onReceive(Context context, Intent intent) {
     // ---------- Rendu ----------
 
     /** Heure + date dans une seule bitmap : bande 5/7 pour l'heure, 2/7 pour la date. */
-    static Bitmap render(int w, int h, String timeText, Typeface timeFont, boolean timeBold,
-                         String dateText, Typeface dateFont, boolean dateBold) {
+    static Bitmap render(int w, int h, String timeText, Typeface timeFont, int timeWeight,
+                         String dateText, Typeface dateFont, int dateWeight) {
         String key = w + "|" + h + "|" + timeText + "|" + dateText + "|"
-                + timeFont + "|" + dateFont + "|" + timeBold + "|" + dateBold;
+                + timeFont + "|" + dateFont + "|" + timeWeight + "|" + dateWeight;
         synchronized (CACHE) {
             Bitmap cached = CACHE.get(key);
             if (cached != null) {
@@ -235,8 +235,8 @@ public void onReceive(Context context, Intent intent) {
         Canvas canvas = new Canvas(bmp);
 
         int hTime = (int) (h * TIME_BAND);
-        drawFit(canvas, timeText, w, hTime, 0, textPaint(timeFont, timeBold, TIME_COLOR));
-        drawFit(canvas, dateText, w, h - hTime, hTime, textPaint(dateFont, dateBold, DATE_COLOR));
+        drawFit(canvas, timeText, w, hTime, 0, textPaint(timeFont, timeWeight, TIME_COLOR));
+        drawFit(canvas, dateText, w, h - hTime, hTime, textPaint(dateFont, dateWeight, DATE_COLOR));
 
         synchronized (CACHE) {
             CACHE.put(key, bmp);
@@ -244,15 +244,37 @@ public void onReceive(Context context, Intent intent) {
         return bmp;
     }
 
+    private static final int WEIGHT_NORMAL = 0;
+    private static final int WEIGHT_SEMI = 1;
+    private static final int WEIGHT_BOLD = 2;
+
+    /** Graisse choisie pour un champ (les deux cases ne sont jamais cochees ensemble). */
+    private static int weightOf(Context context, String boldKey, String semiKey) {
+        if (FontStore.prefsGetBool(context, boldKey)) {
+            return WEIGHT_BOLD;
+        }
+        return FontStore.prefsGetBool(context, semiKey) ? WEIGHT_SEMI : WEIGHT_NORMAL;
+    }
+
     /**
      * Pinceau d'un champ. Un pinceau neuf par champ : le reglage de graisse de
      * l'heure ne peut pas deborder sur la date.
      */
-    private static Paint textPaint(Typeface tf, boolean bold, int color) {
+    private static Paint textPaint(Typeface tf, int weight, int color) {
         Paint p = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
         p.setColor(color);
-        if (!bold) {
+        if (weight == WEIGHT_NORMAL) {
             p.setTypeface(tf);
+        } else if (weight == WEIGHT_SEMI) {
+            if (tf == null) {
+                // Police systeme : sa graisse intermediaire ("medium").
+                p.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
+            } else {
+                p.setTypeface(tf);
+                // Police variable : axe de graisse a 600. Sans axe "wght",
+                // le reglage est refuse et le texte reste normal.
+                p.setFontVariationSettings("'wght' 600");
+            }
         } else if (tf == null) {
             // Police systeme : Android fournit directement sa version grasse.
             p.setTypeface(Typeface.DEFAULT_BOLD);

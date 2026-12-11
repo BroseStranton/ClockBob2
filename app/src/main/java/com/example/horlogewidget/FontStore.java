@@ -42,6 +42,9 @@ public final class FontStore {
     /** SharedPreferences : true = champ affiché en gras. */
     public static final String KEY_TIME_BOLD = "time_bold";
     public static final String KEY_DATE_BOLD = "date_bold";
+    /** SharedPreferences : true = champ affiché en semi-gras (jamais avec le gras). */
+    public static final String KEY_TIME_SEMI = "time_semibold";
+    public static final String KEY_DATE_SEMI = "date_semibold";
 
     private static final String DIR_NAME = "fonts";
     private static final String TEMP_NAME = "import.tmp";

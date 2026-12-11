@@ -10,6 +10,9 @@
     <string name="label_date_font">Date</string>
     <string name="label_add_font">Ajouter une police</string>
     <string name="label_bold">G</string>
+    <string name="label_semi">SG</string>
+    <string name="cd_time_semi">Heure en semi-gras</string>
+    <string name="cd_date_semi">Date en semi-gras</string>
     <string name="cd_time_bold">Heure en gras</string>
     <string name="cd_date_bold">Date en gras</string>
 

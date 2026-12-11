@@ -37,6 +37,8 @@ public class SettingsActivity extends Activity {
     private EditText editFileName;
     private CheckBox checkTimeBold;
     private CheckBox checkDateBold;
+    private CheckBox checkTimeSemi;
+    private CheckBox checkDateSemi;
 
     /** Correspondance position de la liste -> nom de fichier stocké ("" = système). */
     private List<String> timeValues = new ArrayList<String>();
@@ -53,8 +55,14 @@ public class SettingsActivity extends Activity {
 
         checkTimeBold = (CheckBox) findViewById(R.id.check_time_bold);
         checkDateBold = (CheckBox) findViewById(R.id.check_date_bold);
+        checkTimeSemi = (CheckBox) findViewById(R.id.check_time_semi);
+        checkDateSemi = (CheckBox) findViewById(R.id.check_date_semi);
         checkTimeBold.setChecked(FontStore.prefsGetBool(this, FontStore.KEY_TIME_BOLD));
         checkDateBold.setChecked(FontStore.prefsGetBool(this, FontStore.KEY_DATE_BOLD));
+        checkTimeSemi.setChecked(FontStore.prefsGetBool(this, FontStore.KEY_TIME_SEMI));
+        checkDateSemi.setChecked(FontStore.prefsGetBool(this, FontStore.KEY_DATE_SEMI));
+        linkExclusive(checkTimeSemi, checkTimeBold);
+        linkExclusive(checkDateSemi, checkDateBold);
 
         Button btnBrowse = (Button) findViewById(R.id.btn_browse);
         Button btnApply = (Button) findViewById(R.id.btn_apply);
@@ -98,6 +106,27 @@ public class SettingsActivity extends Activity {
 });
         reloadSpinners();
     }
+
+    /** Deux cases qui s'excluent : cocher l'une decoche l'autre. */
+    private static void linkExclusive(final CheckBox a, final CheckBox b) {
+        a.setOnCheckedChangeListener(new android.widget.CompoundButton.OnCheckedChangeListener() {
+            @Override
+            public void onCheckedChanged(android.widget.CompoundButton v, boolean checked) {
+                if (checked) {
+                    b.setChecked(false);
+                }
+            }
+        });
+        b.setOnCheckedChangeListener(new android.widget.CompoundButton.OnCheckedChangeListener() {
+            @Override
+            public void onCheckedChanged(android.widget.CompoundButton v, boolean checked) {
+                if (checked) {
+                    a.setChecked(false);
+                }
+            }
+        });
+    }
+
     @Override
     protected void onResume() {
         super.onResume();
@@ -278,6 +307,8 @@ public class SettingsActivity extends Activity {
         FontStore.prefsPut(this, FontStore.KEY_DATE_FONT, dateValues.get(posDate));
         FontStore.prefsPutBool(this, FontStore.KEY_TIME_BOLD, checkTimeBold.isChecked());
         FontStore.prefsPutBool(this, FontStore.KEY_DATE_BOLD, checkDateBold.isChecked());
+        FontStore.prefsPutBool(this, FontStore.KEY_TIME_SEMI, checkTimeSemi.isChecked());
+        FontStore.prefsPutBool(this, FontStore.KEY_DATE_SEMI, checkDateSemi.isChecked());
         ClockWidgetProvider.pushAll(this);
         ClockWidgetProvider.scheduleTick(this);
         Toast.makeText(this, getString(R.string.toast_applied), Toast.LENGTH_SHORT).show();
@@ -292,8 +323,12 @@ public class SettingsActivity extends Activity {
         FontStore.prefsPut(this, FontStore.KEY_DATE_FONT, "");
         FontStore.prefsPutBool(this, FontStore.KEY_TIME_BOLD, false);
         FontStore.prefsPutBool(this, FontStore.KEY_DATE_BOLD, false);
+        FontStore.prefsPutBool(this, FontStore.KEY_TIME_SEMI, false);
+        FontStore.prefsPutBool(this, FontStore.KEY_DATE_SEMI, false);
         checkTimeBold.setChecked(false);
         checkDateBold.setChecked(false);
+        checkTimeSemi.setChecked(false);
+        checkDateSemi.setChecked(false);
         reloadSpinners(false);
         ClockWidgetProvider.pushAll(this);
         ClockWidgetProvider.scheduleTick(this);

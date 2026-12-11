@@ -63,6 +63,19 @@
                 android:textStyle="bold" />
 
             <CheckBox
+                android:id="@+id/check_time_semi"
+                android:layout_width="wrap_content"
+                android:layout_height="32dp"
+                android:layout_marginEnd="16dp"
+                android:minHeight="0dp"
+                android:buttonTint="@color/cb_teal"
+                android:contentDescription="@string/cd_time_semi"
+                android:text="@string/label_semi"
+                android:textColor="#FFFFFF"
+                android:textSize="16sp"
+                android:textStyle="bold" />
+
+            <CheckBox
                 android:id="@+id/check_time_bold"
                 android:layout_width="wrap_content"
                 android:layout_height="32dp"
@@ -101,6 +114,19 @@
                 android:textAllCaps="true"
                 android:textColor="@color/cb_teal"
                 android:textSize="18sp"
+                android:textStyle="bold" />
+
+            <CheckBox
+                android:id="@+id/check_date_semi"
+                android:layout_width="wrap_content"
+                android:layout_height="32dp"
+                android:layout_marginEnd="16dp"
+                android:minHeight="0dp"
+                android:buttonTint="@color/cb_teal"
+                android:contentDescription="@string/cd_date_semi"
+                android:text="@string/label_semi"
+                android:textColor="#FFFFFF"
+                android:textSize="16sp"
                 android:textStyle="bold" />
 
             <CheckBox
