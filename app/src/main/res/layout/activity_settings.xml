@@ -88,15 +88,32 @@
                 android:textStyle="bold" />
         </LinearLayout>
 
-        <Spinner
-            android:id="@+id/spinner_time_font"
+        <!-- Le chevron est une image posée par-dessus la liste (et non dans son
+             fond) : Android ne modifie alors pas sa couleur. -->
+        <FrameLayout
             android:layout_width="match_parent"
             android:layout_height="48dp"
-            android:layout_marginTop="6dp"
-            android:background="@drawable/spinner_bg"
-            android:paddingStart="14dp"
-            android:paddingEnd="40dp"
-            android:spinnerMode="dropdown" />
+            android:layout_marginTop="6dp">
+
+            <Spinner
+                android:id="@+id/spinner_time_font"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:background="@drawable/spinner_bg"
+                android:paddingStart="14dp"
+                android:paddingEnd="40dp"
+                android:spinnerMode="dropdown" />
+
+            <ImageView
+                android:layout_width="22dp"
+                android:layout_height="22dp"
+                android:layout_gravity="end|center_vertical"
+                android:layout_marginEnd="12dp"
+                android:clickable="false"
+                android:focusable="false"
+                android:importantForAccessibility="no"
+                android:src="@drawable/ic_spinner_arrow" />
+        </FrameLayout>
 
         <!-- DATE -->
         <LinearLayout
@@ -142,15 +159,32 @@
                 android:textStyle="bold" />
         </LinearLayout>
 
-        <Spinner
-            android:id="@+id/spinner_date_font"
+        <!-- Le chevron est une image posée par-dessus la liste (et non dans son
+             fond) : Android ne modifie alors pas sa couleur. -->
+        <FrameLayout
             android:layout_width="match_parent"
             android:layout_height="48dp"
-            android:layout_marginTop="6dp"
-            android:background="@drawable/spinner_bg"
-            android:paddingStart="14dp"
-            android:paddingEnd="40dp"
-            android:spinnerMode="dropdown" />
+            android:layout_marginTop="6dp">
+
+            <Spinner
+                android:id="@+id/spinner_date_font"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:background="@drawable/spinner_bg"
+                android:paddingStart="14dp"
+                android:paddingEnd="40dp"
+                android:spinnerMode="dropdown" />
+
+            <ImageView
+                android:layout_width="22dp"
+                android:layout_height="22dp"
+                android:layout_gravity="end|center_vertical"
+                android:layout_marginEnd="12dp"
+                android:clickable="false"
+                android:focusable="false"
+                android:importantForAccessibility="no"
+                android:src="@drawable/ic_spinner_arrow" />
+        </FrameLayout>
 
         <!-- AJOUTER UNE POLICE -->
         <TextView
