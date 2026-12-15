@@ -207,6 +207,8 @@ public class SettingsActivity extends Activity {
                 android.content.Intent.ACTION_OPEN_DOCUMENT);
         intent.addCategory(android.content.Intent.CATEGORY_OPENABLE);
         intent.setType("*/*");
+        // Selection multiple : appui long ou coches dans le selecteur de fichiers.
+        intent.putExtra(android.content.Intent.EXTRA_ALLOW_MULTIPLE, true);
         startActivityForResult(intent, REQUEST_PICK_FONT);
     }
 
@@ -214,47 +216,87 @@ public class SettingsActivity extends Activity {
     protected void onActivityResult(int requestCode, int resultCode, android.content.Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
 
-        if (requestCode != REQUEST_PICK_FONT || resultCode != RESULT_OK
-                || data == null || data.getData() == null) {
+        if (requestCode != REQUEST_PICK_FONT || resultCode != RESULT_OK || data == null) {
             return;
         }
 
-        final Uri uri = data.getData();
-        final String suggested = queryDisplayName(uri);
+        // Une seule fonte : getData(). Plusieurs : getClipData() (une entree chacune).
+        final List<Uri> uris = new ArrayList<Uri>();
+        android.content.ClipData clip = data.getClipData();
+        if (clip != null) {
+            for (int i = 0; i < clip.getItemCount(); i++) {
+                Uri u = clip.getItemAt(i).getUri();
+                if (u != null) {
+                    uris.add(u);
+                }
+            }
+        } else if (data.getData() != null) {
+            uris.add(data.getData());
+        }
+        if (uris.isEmpty()) {
+            return;
+        }
         final android.content.Context appContext = getApplicationContext();
 
-        // L'import (copie + verification) peut etre long : on le fait en arriere-plan.
+        // L'import (copie + verification) peut etre long : on le fait en arriere-plan,
+        // fonte apres fonte. Une fonte refusee n'arrete pas les suivantes.
         new Thread(new Runnable() {
             @Override
             public void run() {
-                String stored = null;
-                String existing = null;
-                int messageRes;
-                InputStream in = null;
-                try {
-                    in = getContentResolver().openInputStream(uri);
-                    stored = FontStore.importFont(appContext, in, suggested);
-                    messageRes = R.string.toast_imported;
-                } catch (FontStore.DuplicateFontException e) {
-                    existing = e.existingName;
-                    messageRes = R.string.toast_copied;
-                } catch (IllegalArgumentException e) {
-                    messageRes = R.string.toast_invalid;
-                } catch (IOException e) {
-                    messageRes = R.string.toast_error;
-                } catch (RuntimeException e) {
-                    messageRes = R.string.toast_error;
-                } finally {
-                    // Rien : FontStore.importFont() ferme deja le flux.
+                int imported = 0;
+                int duplicates = 0;
+                int failed = 0;
+                String firstImported = null;
+                String firstDuplicate = null;
+                int lastMessage = R.string.toast_error;   // sert si une seule fonte
+                String lastName = "";
+
+                for (Uri uri : uris) {
+                    try {
+                        InputStream in = getContentResolver().openInputStream(uri);
+                        String stored = FontStore.importFont(appContext, in, queryDisplayName(uri));
+                        imported++;
+                        if (firstImported == null) {
+                            firstImported = stored;
+                        }
+                        lastMessage = R.string.toast_imported;
+                        lastName = stored;
+                    } catch (FontStore.DuplicateFontException e) {
+                        duplicates++;
+                        if (firstDuplicate == null) {
+                            firstDuplicate = e.existingName;
+                        }
+                        lastMessage = R.string.toast_copied;
+                        lastName = e.existingName;
+                    } catch (IllegalArgumentException e) {
+                        failed++;
+                        lastMessage = R.string.toast_invalid;
+                    } catch (IOException e) {
+                        failed++;
+                        lastMessage = R.string.toast_error;
+                    } catch (RuntimeException e) {
+                        failed++;
+                        lastMessage = R.string.toast_error;
+                    }
                 }
 
-                final boolean imported = (stored != null);
-                final String shown = imported ? displayName(stored)
-                        : (existing != null ? displayName(existing) : "");
-                final String fullName = imported ? stored
-                        : (existing != null ? existing : "");
-                final int msg = messageRes;
-                final boolean ok = imported || existing != null;
+                // Champ du nom : la premiere fonte installee (sinon la premiere deja
+                // presente), suivie de "(+N)" s'il y en a d'autres.
+                String shown = "";
+                if (firstImported != null) {
+                    shown = displayName(firstImported)
+                            + (imported > 1 ? " (+" + (imported - 1) + ")" : "");
+                } else if (firstDuplicate != null) {
+                    shown = displayName(firstDuplicate)
+                            + (duplicates > 1 ? " (+" + (duplicates - 1) + ")" : "");
+                }
+
+                final String fieldText = shown;
+                final boolean anyImported = imported > 0;
+                final boolean single = (uris.size() == 1);
+                final int msg = lastMessage;
+                final String name = lastName;
+                final String summary = getString(R.string.toast_multi, imported, duplicates, failed);
 
                 // Retour a l'interface : le champ et les toasts ne peuvent etre
                 // touches que depuis le thread de l'interface.
@@ -264,13 +306,19 @@ public class SettingsActivity extends Activity {
                         if (isFinishing()) {
                             return;
                         }
-                        editFileName.setText(shown);
-                        if (imported) {
+                        editFileName.setText(fieldText);
+                        if (anyImported) {
                             reloadSpinners();
                         }
-                        Toast.makeText(SettingsActivity.this,
-                                ok ? getString(msg, fullName) : getString(msg),
-                                Toast.LENGTH_LONG).show();
+                        String text;
+                        if (!single) {
+                            text = summary;
+                        } else if (msg == R.string.toast_imported || msg == R.string.toast_copied) {
+                            text = getString(msg, name);
+                        } else {
+                            text = getString(msg);
+                        }
+                        Toast.makeText(SettingsActivity.this, text, Toast.LENGTH_LONG).show();
                     }
                 });
             }

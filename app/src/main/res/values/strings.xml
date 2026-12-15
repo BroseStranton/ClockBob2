@@ -29,6 +29,7 @@
     <string name="toast_imported">Fonte %1$s installée ✓</string>
     <string name="toast_invalid">Fichier refusé : ce n\'est pas une fonte lisible par Android.</string>
     <string name="toast_copied">Fonte %1$s déjà présente : import ignoré.</string>
+    <string name="toast_multi">Import terminé : %1$d installée(s), %2$d déjà présente(s), %3$d refusée(s).</string>
     <string name="toast_error">Impossible d\'importer ce fichier.</string>
     <string name="toast_applied">Réglages appliqués ✓</string>
 
@@ -39,7 +40,7 @@
 
     <!-- Pour la nouvelle fenêtre de suppression des fontes -->
 <string name="label_manage_fonts">Fontes</string>
-<string name="delete_font_title">Fontes installées</string>
+<string name="delete_font_title">Supprimer une fonte</string>
 <string name="btn_delete">Supprimer</string>
 <string name="btn_yes">Oui</string>
 <string name="btn_no">Non</string>
