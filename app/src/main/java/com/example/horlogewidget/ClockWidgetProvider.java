@@ -49,7 +49,7 @@ public class ClockWidgetProvider extends AppWidgetProvider {
     private static final float TIME_BAND = 5f / 7f;
 
     /** Sur-echantillonnage du rendu, pour la nettete. */
-    private static final float OVERSAMPLE = 1.5f;
+    private static final float OVERSAMPLE = 1.2f;
 
      private static final String[] JOURS = {"LUN", "MAR", "MER", "JEU", "VEN", "SAM", "DIM"};
     private static final String[] MOIS = {
