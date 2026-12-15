@@ -240,12 +240,39 @@
             android:text="@string/settings_warning"
             android:textColor="#FFFFFF"
             android:textSize="13sp" />
-        
+
+        <!-- ARRIERE-PLAN : meme style que Heure / Date, case a cocher au bout de la ligne -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="22dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="@string/label_background"
+                android:textAllCaps="true"
+                android:textColor="@color/cb_teal"
+                android:textSize="18sp"
+                android:textStyle="bold" />
+
+            <CheckBox
+                android:id="@+id/check_background"
+                android:layout_width="wrap_content"
+                android:layout_height="32dp"
+                android:minHeight="0dp"
+                android:buttonTint="@color/cb_teal"
+                android:contentDescription="@string/cd_background" />
+        </LinearLayout>
+
         <!-- Boutons d'action : Réinitialiser · Annuler · Valider -->
         <LinearLayout
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_marginTop="79dp"
+    android:layout_marginTop="36dp"
     android:orientation="vertical">
 
     <LinearLayout

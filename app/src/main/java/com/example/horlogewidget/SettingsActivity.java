@@ -39,6 +39,7 @@ public class SettingsActivity extends Activity {
     private CheckBox checkDateBold;
     private CheckBox checkTimeSemi;
     private CheckBox checkDateSemi;
+    private CheckBox checkBackground;
 
     /** Correspondance position de la liste -> nom de fichier stocké ("" = système). */
     private List<String> timeValues = new ArrayList<String>();
@@ -61,6 +62,9 @@ public class SettingsActivity extends Activity {
         checkDateBold.setChecked(FontStore.prefsGetBool(this, FontStore.KEY_DATE_BOLD));
         checkTimeSemi.setChecked(FontStore.prefsGetBool(this, FontStore.KEY_TIME_SEMI));
         checkDateSemi.setChecked(FontStore.prefsGetBool(this, FontStore.KEY_DATE_SEMI));
+        checkBackground = (CheckBox) findViewById(R.id.check_background);
+        checkBackground.setChecked(
+                FontStore.prefsGetBool(this, FontStore.KEY_BACKGROUND, true));
         linkExclusive(checkTimeSemi, checkTimeBold);
         linkExclusive(checkDateSemi, checkDateBold);
 
@@ -357,6 +361,7 @@ public class SettingsActivity extends Activity {
         FontStore.prefsPutBool(this, FontStore.KEY_DATE_BOLD, checkDateBold.isChecked());
         FontStore.prefsPutBool(this, FontStore.KEY_TIME_SEMI, checkTimeSemi.isChecked());
         FontStore.prefsPutBool(this, FontStore.KEY_DATE_SEMI, checkDateSemi.isChecked());
+        FontStore.prefsPutBool(this, FontStore.KEY_BACKGROUND, checkBackground.isChecked());
         ClockWidgetProvider.pushAll(this);
         ClockWidgetProvider.scheduleTick(this);
         Toast.makeText(this, getString(R.string.toast_applied), Toast.LENGTH_SHORT).show();
@@ -373,10 +378,12 @@ public class SettingsActivity extends Activity {
         FontStore.prefsPutBool(this, FontStore.KEY_DATE_BOLD, false);
         FontStore.prefsPutBool(this, FontStore.KEY_TIME_SEMI, false);
         FontStore.prefsPutBool(this, FontStore.KEY_DATE_SEMI, false);
+        FontStore.prefsPutBool(this, FontStore.KEY_BACKGROUND, true);   // valeur par defaut
         checkTimeBold.setChecked(false);
         checkDateBold.setChecked(false);
         checkTimeSemi.setChecked(false);
         checkDateSemi.setChecked(false);
+        checkBackground.setChecked(true);
         reloadSpinners(false);
         ClockWidgetProvider.pushAll(this);
         ClockWidgetProvider.scheduleTick(this);

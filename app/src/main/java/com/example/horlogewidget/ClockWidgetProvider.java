@@ -129,6 +129,8 @@ public void onReceive(Context context, Intent intent) {
         int timeWeight = weightOf(context, FontStore.KEY_TIME_BOLD, FontStore.KEY_TIME_SEMI);
         int dateWeight = weightOf(context, FontStore.KEY_DATE_BOLD, FontStore.KEY_DATE_SEMI);
 
+        boolean showBackground = FontStore.prefsGetBool(context, FontStore.KEY_BACKGROUND, true);
+
         Date now = new Date();
         Locale locale = Locale.getDefault();
         // L'heure suit le reglage 12 h / 24 h du telephone.
@@ -171,6 +173,9 @@ public void onReceive(Context context, Intent intent) {
 
             RemoteViews views = new RemoteViews(context.getPackageName(), R.layout.widget_clock);
             views.setImageViewBitmap(R.id.img_clock, bitmap);
+            // Fond noir semi-transparent : 0 = aucun fond (widget transparent).
+            views.setInt(R.id.widget_root, "setBackgroundResource",
+                    showBackground ? R.drawable.widget_background : 0);
             views.setOnClickPendingIntent(R.id.widget_root, clockPendingIntent(context));
             mgr.updateAppWidget(id, views);
         }
@@ -235,13 +240,27 @@ public void onReceive(Context context, Intent intent) {
         Canvas canvas = new Canvas(bmp);
 
         int hTime = (int) (h * TIME_BAND);
-        drawFit(canvas, timeText, w, hTime, 0, textPaint(timeFont, timeWeight, TIME_COLOR));
-        drawFit(canvas, dateText, w, h - hTime, hTime, textPaint(dateFont, dateWeight, DATE_COLOR));
+        drawSafe(canvas, timeText, w, hTime, 0, timeFont, timeWeight, TIME_COLOR);
+        drawSafe(canvas, dateText, w, h - hTime, hTime, dateFont, dateWeight, DATE_COLOR);
 
         synchronized (CACHE) {
             CACHE.put(key, bmp);
         }
         return bmp;
+    }
+
+    /**
+     * Dessine un champ avec sa graisse. Si le reglage de graisse echoue sur
+     * cet appareil, on redessine en graisse normale : le texte s'affiche
+     * toujours (un widget vide serait pire qu'un texte non gras).
+     */
+    private static void drawSafe(Canvas canvas, String text, int w, int bandH, int yOffset,
+                                 Typeface tf, int weight, int color) {
+        try {
+            drawFit(canvas, text, w, bandH, yOffset, textPaint(tf, weight, color));
+        } catch (RuntimeException e) {
+            drawFit(canvas, text, w, bandH, yOffset, textPaint(tf, WEIGHT_NORMAL, color));
+        }
     }
 
     private static final int WEIGHT_NORMAL = 0;
@@ -273,7 +292,11 @@ public void onReceive(Context context, Intent intent) {
                 p.setTypeface(tf);
                 // Police variable : axe de graisse a 600. Sans axe "wght",
                 // le reglage est refuse et le texte reste normal.
-                p.setFontVariationSettings("'wght' 600");
+                try {
+                    p.setFontVariationSettings("'wght' 600");
+                } catch (RuntimeException e) {
+                    p.setTypeface(tf);
+                }
             }
         } else if (tf == null) {
             // Police systeme : Android fournit directement sa version grasse.
@@ -282,7 +305,14 @@ public void onReceive(Context context, Intent intent) {
             p.setTypeface(tf);
             // Police variable : on regle son axe de graisse (700 = gras).
             // Sans axe "wght", le reglage est refuse : gras simule par Android.
-            if (!p.setFontVariationSettings("'wght' 700")) {
+            boolean ok;
+            try {
+                ok = p.setFontVariationSettings("'wght' 700");
+            } catch (RuntimeException e) {
+                p.setTypeface(tf);
+                ok = false;
+            }
+            if (!ok) {
                 p.setFakeBoldText(true);
             }
         }

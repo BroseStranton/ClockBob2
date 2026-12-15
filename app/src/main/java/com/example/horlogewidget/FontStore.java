@@ -45,6 +45,8 @@ public final class FontStore {
     /** SharedPreferences : true = champ affiché en semi-gras (jamais avec le gras). */
     public static final String KEY_TIME_SEMI = "time_semibold";
     public static final String KEY_DATE_SEMI = "date_semibold";
+    /** SharedPreferences : true (par defaut) = fond noir semi-transparent derriere le widget. */
+    public static final String KEY_BACKGROUND = "background";
 
     private static final String DIR_NAME = "fonts";
     private static final String TEMP_NAME = "import.tmp";
@@ -344,7 +346,11 @@ private static byte[] sha256(File f) throws IOException {
     }
 
     public static boolean prefsGetBool(Context context, String key) {
-        return context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean(key, false);
+        return prefsGetBool(context, key, false);
+    }
+
+    public static boolean prefsGetBool(Context context, String key, boolean defaultValue) {
+        return context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean(key, defaultValue);
     }
 
     public static void prefsPutBool(Context context, String key, boolean value) {
