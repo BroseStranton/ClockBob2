@@ -47,6 +47,8 @@
 <string name="btn_yes">Oui</string>
 <string name="btn_no">Non</string>
 <string name="btn_fermer">Fermer</string>
+<string name="btn_delete_all">Supprimer toutes les fontes</string>
+<string name="confirm_delete_all_fonts">Voulez-vous vraiment supprimer toutes les fontes installées ?</string>
 <string name="confirm_delete_font">Voulez-vous vraiment supprimer cette fonte ?</string>
 <string name="no_installed_fonts">Aucune fonte installée.</string>
 </resources>

@@ -23,6 +23,8 @@ import java.util.List;
  */
 public class DeleteFontActivity extends Activity {
 
+    private Button btnDeleteAll;
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -36,6 +38,14 @@ public class DeleteFontActivity extends Activity {
             }
         });
 
+        btnDeleteAll = (Button) findViewById(R.id.btn_delete_all);
+        btnDeleteAll.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                confirmDeleteAll();
+            }
+        });
+
         rebuildList();
     }
 
@@ -46,6 +56,7 @@ public class DeleteFontActivity extends Activity {
         list.removeAllViews();
 
         List<String> fonts = FontStore.listFontNames(this);
+        btnDeleteAll.setEnabled(!fonts.isEmpty());   // rien a supprimer : bouton grise
         if (fonts.isEmpty()) {
             empty.setVisibility(View.VISIBLE);
             return;
@@ -89,6 +100,38 @@ public class DeleteFontActivity extends Activity {
                 })
                 .setNegativeButton(R.string.btn_no, null)
                 .show();
+    }
+
+    private void confirmDeleteAll() {
+        new AlertDialog.Builder(this)
+                .setTitle(R.string.btn_delete_all)
+                .setMessage(R.string.confirm_delete_all_fonts)
+                .setPositiveButton(R.string.btn_yes, new DialogInterface.OnClickListener() {
+                    @Override
+                    public void onClick(DialogInterface dialog, int which) {
+                        deleteAllFonts();
+                    }
+                })
+                .setNegativeButton(R.string.btn_no, null)
+                .show();
+    }
+
+    /** Supprime toutes les fontes ; heure et date retombent sur la fonte systeme. */
+    private void deleteAllFonts() {
+        boolean usedAsTime = !FontStore.prefsGet(this, FontStore.KEY_TIME_FONT).isEmpty();
+        boolean usedAsDate = !FontStore.prefsGet(this, FontStore.KEY_DATE_FONT).isEmpty();
+
+        for (String name : FontStore.listFontNames(this)) {
+            FontStore.deleteFont(this, name);
+        }
+
+        FontStore.prefsPut(this, FontStore.KEY_TIME_FONT, "");
+        FontStore.prefsPut(this, FontStore.KEY_DATE_FONT, "");
+        if (usedAsTime || usedAsDate) {
+            ClockWidgetProvider.pushAll(this);
+        }
+
+        rebuildList();
     }
 
     private void deleteFont(String name) {
