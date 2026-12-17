@@ -9,6 +9,7 @@ import android.view.View;
 import android.widget.ArrayAdapter;
 import android.widget.Button;
 import android.widget.CheckBox;
+import android.widget.SeekBar;
 import android.widget.EditText;
 import android.widget.Spinner;
 import android.widget.Toast;
@@ -40,6 +41,8 @@ public class SettingsActivity extends Activity {
     private CheckBox checkTimeSemi;
     private CheckBox checkDateSemi;
     private CheckBox checkBackground;
+    private SeekBar seekTransparency;
+    private TextView tvTransparency;
 
     /** Correspondance position de la liste -> nom de fichier stocké ("" = système). */
     private List<String> timeValues = new ArrayList<String>();
@@ -65,6 +68,30 @@ public class SettingsActivity extends Activity {
         checkBackground = (CheckBox) findViewById(R.id.check_background);
         checkBackground.setChecked(
                 FontStore.prefsGetBool(this, FontStore.KEY_BACKGROUND, true));
+        seekTransparency = (SeekBar) findViewById(R.id.seek_transparency);
+        tvTransparency = (TextView) findViewById(R.id.tv_transparency);
+        seekTransparency.setMax(19);   // 0..19 -> 0 %..95 % par pas de 5
+        setTransparency(FontStore.prefsGetInt(this, FontStore.KEY_BG_TRANSPARENCY,
+                FontStore.DEFAULT_BG_TRANSPARENCY));
+        seekTransparency.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
+            @Override
+            public void onProgressChanged(SeekBar bar, int progress, boolean fromUser) {
+                tvTransparency.setText((progress * 5) + " %");
+            }
+            @Override
+            public void onStartTrackingTouch(SeekBar bar) { }
+            @Override
+            public void onStopTrackingTouch(SeekBar bar) { }
+        });
+        // Case decochee : curseur grise.
+        updateSeekEnabled();
+        checkBackground.setOnCheckedChangeListener(
+                new android.widget.CompoundButton.OnCheckedChangeListener() {
+            @Override
+            public void onCheckedChanged(android.widget.CompoundButton v, boolean checked) {
+                updateSeekEnabled();
+            }
+        });
         linkExclusive(checkTimeSemi, checkTimeBold);
         linkExclusive(checkDateSemi, checkDateBold);
 
@@ -109,6 +136,19 @@ public class SettingsActivity extends Activity {
     }
 });
         reloadSpinners();
+    }
+
+    private void setTransparency(int percent) {
+        int p = Math.max(0, Math.min(95, percent)) / 5;
+        seekTransparency.setProgress(p);
+        tvTransparency.setText((p * 5) + " %");
+    }
+
+    private void updateSeekEnabled() {
+        boolean on = checkBackground.isChecked();
+        seekTransparency.setEnabled(on);
+        tvTransparency.setEnabled(on);
+        tvTransparency.setAlpha(on ? 1f : 0.4f);
     }
 
     /** Deux cases qui s'excluent : cocher l'une decoche l'autre. */
@@ -362,6 +402,7 @@ public class SettingsActivity extends Activity {
         FontStore.prefsPutBool(this, FontStore.KEY_TIME_SEMI, checkTimeSemi.isChecked());
         FontStore.prefsPutBool(this, FontStore.KEY_DATE_SEMI, checkDateSemi.isChecked());
         FontStore.prefsPutBool(this, FontStore.KEY_BACKGROUND, checkBackground.isChecked());
+        FontStore.prefsPutInt(this, FontStore.KEY_BG_TRANSPARENCY, seekTransparency.getProgress() * 5);
         ClockWidgetProvider.pushAll(this);
         ClockWidgetProvider.scheduleTick(this);
         Toast.makeText(this, getString(R.string.toast_applied), Toast.LENGTH_SHORT).show();
@@ -379,11 +420,13 @@ public class SettingsActivity extends Activity {
         FontStore.prefsPutBool(this, FontStore.KEY_TIME_SEMI, false);
         FontStore.prefsPutBool(this, FontStore.KEY_DATE_SEMI, false);
         FontStore.prefsPutBool(this, FontStore.KEY_BACKGROUND, true);   // valeur par defaut
+        FontStore.prefsPutInt(this, FontStore.KEY_BG_TRANSPARENCY, FontStore.DEFAULT_BG_TRANSPARENCY);
         checkTimeBold.setChecked(false);
         checkDateBold.setChecked(false);
         checkTimeSemi.setChecked(false);
         checkDateSemi.setChecked(false);
         checkBackground.setChecked(true);
+        setTransparency(FontStore.DEFAULT_BG_TRANSPARENCY);
         reloadSpinners(false);
         ClockWidgetProvider.pushAll(this);
         ClockWidgetProvider.scheduleTick(this);

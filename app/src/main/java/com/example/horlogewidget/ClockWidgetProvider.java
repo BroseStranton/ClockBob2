@@ -49,7 +49,7 @@ public class ClockWidgetProvider extends AppWidgetProvider {
     private static final float TIME_BAND = 5f / 7f;
 
     /** Sur-echantillonnage du rendu, pour la nettete. */
-    private static final float OVERSAMPLE = 1.2f;
+    private static final float OVERSAMPLE = 1.5f;
 
      private static final String[] JOURS = {"LUN", "MAR", "MER", "JEU", "VEN", "SAM", "DIM"};
     private static final String[] MOIS = {
@@ -130,6 +130,10 @@ public void onReceive(Context context, Intent intent) {
         int dateWeight = weightOf(context, FontStore.KEY_DATE_BOLD, FontStore.KEY_DATE_SEMI);
 
         boolean showBackground = FontStore.prefsGetBool(context, FontStore.KEY_BACKGROUND, true);
+        int transparency = FontStore.prefsGetInt(context, FontStore.KEY_BG_TRANSPARENCY,
+                FontStore.DEFAULT_BG_TRANSPARENCY);
+        transparency = Math.max(0, Math.min(95, transparency));
+        int bgAlpha = Math.round((100 - transparency) * 255f / 100f);   // opacite 0..255
 
         Date now = new Date();
         Locale locale = Locale.getDefault();
@@ -160,7 +164,7 @@ public void onReceive(Context context, Intent intent) {
             // IPC (binder) est d'environ 1 Mo par transaction : on garde une
             // marge et on plafonne la bitmap a ~700 Ko, en conservant les
             // proportions du widget. Au-dela, la mise a jour echouerait.
-            float maxBytes = 512f * 1024f;
+            float maxBytes = 700f * 1024f;
             float shrink = (float) Math.sqrt(maxBytes / (4f * wPx * hPx));
             if (shrink > 1f) {
                 shrink = 1f;
@@ -176,6 +180,10 @@ public void onReceive(Context context, Intent intent) {
             // Fond noir semi-transparent : 0 = aucun fond (widget transparent).
             views.setInt(R.id.widget_root, "setBackgroundResource",
                     showBackground ? R.drawable.widget_background : 0);
+            if (showBackground) {
+                // Fond noir opaque dont on regle l'opacite (garde les coins arrondis).
+                views.setDrawableParameters(R.id.widget_root, true, bgAlpha, -1, null, -1);
+            }
             views.setOnClickPendingIntent(R.id.widget_root, clockPendingIntent(context));
             mgr.updateAppWidget(id, views);
         }

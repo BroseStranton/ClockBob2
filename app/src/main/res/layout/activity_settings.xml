@@ -13,7 +13,7 @@
         android:paddingStart="20dp"
         android:paddingEnd="20dp"
         android:paddingTop="24dp"
-        android:paddingBottom="24dp">
+        android:paddingBottom="8dp">
 
         <!-- Titre encadré -->
         <TextView
@@ -268,11 +268,40 @@
                 android:contentDescription="@string/cd_background" />
         </LinearLayout>
 
+        <!-- Transparence du fond : curseur par pas de 5 %, valeur a droite -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <SeekBar
+                android:id="@+id/seek_transparency"
+                android:layout_width="0dp"
+                android:layout_height="32dp"
+                android:layout_weight="1"
+                android:paddingStart="12dp"
+                android:paddingEnd="12dp"
+                android:progressTint="@color/cb_teal"
+                android:thumbTint="@color/cb_teal"
+                android:contentDescription="@string/cd_transparency" />
+
+            <TextView
+                android:id="@+id/tv_transparency"
+                android:layout_width="52dp"
+                android:layout_height="wrap_content"
+                android:gravity="end"
+                android:textColor="#FFFFFF"
+                android:textSize="16sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+
         <!-- Boutons d'action : Réinitialiser · Annuler · Valider -->
         <LinearLayout
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_marginTop="36dp"
+    android:layout_marginTop="18dp"
     android:orientation="vertical">
 
     <LinearLayout

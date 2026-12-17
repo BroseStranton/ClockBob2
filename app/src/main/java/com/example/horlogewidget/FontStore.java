@@ -47,6 +47,9 @@ public final class FontStore {
     public static final String KEY_DATE_SEMI = "date_semibold";
     /** SharedPreferences : true (par defaut) = fond noir semi-transparent derriere le widget. */
     public static final String KEY_BACKGROUND = "background";
+    /** Transparence du fond en % (0 = noir opaque ; pas de 5 ; 100 = pas de fond = case decochee). */
+    public static final String KEY_BG_TRANSPARENCY = "bg_transparency";
+    public static final int DEFAULT_BG_TRANSPARENCY = 60;
 
     private static final String DIR_NAME = "fonts";
     private static final String TEMP_NAME = "import.tmp";
@@ -343,6 +346,14 @@ private static byte[] sha256(File f) throws IOException {
     public static void prefsPut(Context context, String key, String value) {
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
                 .edit().putString(key, value).apply();
+    }
+
+    public static int prefsGetInt(Context context, String key, int defaultValue) {
+        return context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getInt(key, defaultValue);
+    }
+
+    public static void prefsPutInt(Context context, String key, int value) {
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putInt(key, value).apply();
     }
 
     public static boolean prefsGetBool(Context context, String key) {

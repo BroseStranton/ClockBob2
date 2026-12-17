@@ -6,7 +6,7 @@
     android:shape="rectangle">
 
     <!-- Rectangulaire noir, opacite 58% -->
-    <solid android:color="#94000000" />
+    <solid android:color="#FF000000" />
 
     <!-- Coins legerement arrondis -->
     <corners android:radius="8dp" />
