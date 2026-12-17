@@ -178,12 +178,10 @@ public void onReceive(Context context, Intent intent) {
             RemoteViews views = new RemoteViews(context.getPackageName(), R.layout.widget_clock);
             views.setImageViewBitmap(R.id.img_clock, bitmap);
             // Fond noir semi-transparent : 0 = aucun fond (widget transparent).
-            views.setInt(R.id.widget_root, "setBackgroundResource",
-                    showBackground ? R.drawable.widget_background : 0);
-            if (showBackground) {
-                // Fond noir opaque dont on regle l'opacite (garde les coins arrondis).
-                views.setDrawableParameters(R.id.widget_root, true, bgAlpha, -1, null, -1);
-            }
+            // Le fond est une image noire opaque a coins arrondis (img_bg) dont on
+            // regle l'opacite ; masquee quand la case Arriere-plan est decochee.
+            views.setViewVisibility(R.id.img_bg, showBackground ? android.view.View.VISIBLE : android.view.View.GONE);
+            views.setInt(R.id.img_bg, "setImageAlpha", bgAlpha);
             views.setOnClickPendingIntent(R.id.widget_root, clockPendingIntent(context));
             mgr.updateAppWidget(id, views);
         }
