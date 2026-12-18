@@ -268,13 +268,20 @@
                 android:contentDescription="@string/cd_background" />
         </LinearLayout>
 
-        <!-- Transparence du fond : curseur par pas de 5 %, valeur a droite -->
+        <!-- Transparence du fond : libellé à gauche, curseur par pas de 5 %, valeur a droite -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="2dp"
             android:gravity="center_vertical"
             android:orientation="horizontal">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/label_transparency"
+                android:textColor="#FFFFFF"
+                android:textSize="15sp" />
 
             <SeekBar
                 android:id="@+id/seek_transparency"

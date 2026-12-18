@@ -71,7 +71,7 @@ public class SettingsActivity extends Activity {
                 FontStore.prefsGetBool(this, FontStore.KEY_BACKGROUND, true));
         seekTransparency = (SeekBar) findViewById(R.id.seek_transparency);
         tvTransparency = (TextView) findViewById(R.id.tv_transparency);
-        seekTransparency.setMax(19);   // 0..19 -> 0 %..95 % par pas de 5
+        seekTransparency.setMax(18);   // 0..18 -> 0 %..90 % par pas de 5
         setTransparency(FontStore.prefsGetInt(this, FontStore.KEY_BG_TRANSPARENCY,
                 FontStore.DEFAULT_BG_TRANSPARENCY));
         seekTransparency.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
@@ -140,7 +140,7 @@ public class SettingsActivity extends Activity {
     }
 
     private void setTransparency(int percent) {
-        int p = Math.max(0, Math.min(95, percent)) / 5;
+        int p = Math.max(0, Math.min(90, percent)) / 5;
         seekTransparency.setProgress(p);
         tvTransparency.setText((p * 5) + " %");
     }

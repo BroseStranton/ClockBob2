@@ -9,6 +9,7 @@
     <string name="label_time_font">Heure</string>
     <string name="label_date_font">Date</string>
     <string name="label_add_font">Ajouter une fonte</string>
+    <string name="label_transparency">Transparence</string>
     <string name="cd_transparency">Transparence de l\'arrière-plan</string>
     <string name="label_background">Arrière-plan</string>
     <string name="cd_background">Arrière-plan activé</string>

@@ -132,7 +132,7 @@ public void onReceive(Context context, Intent intent) {
         boolean showBackground = FontStore.prefsGetBool(context, FontStore.KEY_BACKGROUND, true);
         int transparency = FontStore.prefsGetInt(context, FontStore.KEY_BG_TRANSPARENCY,
                 FontStore.DEFAULT_BG_TRANSPARENCY);
-        transparency = Math.max(0, Math.min(95, transparency));
+        transparency = Math.max(0, Math.min(90, transparency));
         int bgAlpha = Math.round((100 - transparency) * 255f / 100f);   // opacite 0..255
 
         Date now = new Date();
