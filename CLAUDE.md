@@ -54,6 +54,7 @@ Ressources, dans `app/src/main/res/` :
 **Réglages et fontes**
 - Préférences `clockbob_prefs`. Une fonte valant `""` désigne la fonte système.
 - Gras et semi-gras s'excluent.
+- Gras : police système → `DEFAULT_BOLD` ; fonte importée variable (axe `wght`) → `'wght' 700` ; fonte importée à style unique → **gras artificiel forcé** (`setFakeBoldText`, graisse `WEIGHT_BOLD_FAKE`). L'axe est détecté par `FontStore.hasWeightAxis` (lecture de la table `fvar`), car `Paint.setFontVariationSettings` renvoie `true` même sur une fonte statique. Semi-gras : police système → `sans-serif-medium` ; fonte variable → `'wght' 600` ; fonte à style unique → **semi-gras artificiel** (`WEIGHT_SEMI_FAKE`, contour `FILL_AND_STROKE` d'épaisseur taille/48, réglé dans `drawFit`).
 - Fontes copiées dans `getFilesDir()/fonts` : `.ttf`, `.otf`, `.ttc`, 30 Mo maximum, doublons détectés par SHA-256.
 - Après un changement de réglage ou de fonte, appeler `ClockWidgetProvider.pushAll(context)`.
 

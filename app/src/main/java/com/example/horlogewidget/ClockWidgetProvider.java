@@ -126,8 +126,10 @@ public void onReceive(Context context, Intent intent) {
         }
         Typeface timeFont = cachedFont(context, FontStore.prefsGet(context, FontStore.KEY_TIME_FONT));
         Typeface dateFont = cachedFont(context, FontStore.prefsGet(context, FontStore.KEY_DATE_FONT));
-        int timeWeight = weightOf(context, FontStore.KEY_TIME_BOLD, FontStore.KEY_TIME_SEMI);
-        int dateWeight = weightOf(context, FontStore.KEY_DATE_BOLD, FontStore.KEY_DATE_SEMI);
+        int timeWeight = weightOf(context, FontStore.KEY_TIME_BOLD, FontStore.KEY_TIME_SEMI,
+                FontStore.prefsGet(context, FontStore.KEY_TIME_FONT));
+        int dateWeight = weightOf(context, FontStore.KEY_DATE_BOLD, FontStore.KEY_DATE_SEMI,
+                FontStore.prefsGet(context, FontStore.KEY_DATE_FONT));
 
         boolean showBackground = FontStore.prefsGetBool(context, FontStore.KEY_BACKGROUND, true);
         int transparency = FontStore.prefsGetInt(context, FontStore.KEY_BG_TRANSPARENCY,
@@ -272,13 +274,49 @@ public void onReceive(Context context, Intent intent) {
     private static final int WEIGHT_NORMAL = 0;
     private static final int WEIGHT_SEMI = 1;
     private static final int WEIGHT_BOLD = 2;
+    /** Gras artificiel : fonte importee sans axe de graisse (style unique). */
+    private static final int WEIGHT_BOLD_FAKE = 3;
+    /** Semi-gras artificiel : contour fin (moitie du gras artificiel), meme cas. */
+    private static final int WEIGHT_SEMI_FAKE = 4;
 
-    /** Graisse choisie pour un champ (les deux cases ne sont jamais cochees ensemble). */
-    private static int weightOf(Context context, String boldKey, String semiKey) {
-        if (FontStore.prefsGetBool(context, boldKey)) {
-            return WEIGHT_BOLD;
+    /** Fontes importees : a-t-elle un axe de graisse ? (evite de relire le fichier chaque minute) */
+    private static final Map<String, Boolean> WEIGHT_AXIS_CACHE = new java.util.HashMap<String, Boolean>();
+
+    private static boolean hasWeightAxis(Context context, String fontName) {
+        java.io.File f = FontStore.fontFile(context, fontName);
+        if (f == null) {
+            return false;
         }
-        return FontStore.prefsGetBool(context, semiKey) ? WEIGHT_SEMI : WEIGHT_NORMAL;
+        String key = fontName + "|" + f.lastModified() + "|" + f.length();
+        synchronized (WEIGHT_AXIS_CACHE) {
+            Boolean cached = WEIGHT_AXIS_CACHE.get(key);
+            if (cached != null) {
+                return cached;
+            }
+            if (WEIGHT_AXIS_CACHE.size() > 12) {
+                WEIGHT_AXIS_CACHE.clear();
+            }
+            boolean axis = FontStore.hasWeightAxis(f);
+            WEIGHT_AXIS_CACHE.put(key, axis);
+            return axis;
+        }
+    }
+
+    /**
+     * Graisse choisie pour un champ (les deux cases ne sont jamais cochees ensemble).
+     * Gras sur une fonte importee sans axe "wght" : gras artificiel force.
+     */
+    private static int weightOf(Context context, String boldKey, String semiKey, String fontName) {
+        boolean imported = fontName != null && !fontName.isEmpty()
+                && FontStore.fontFile(context, fontName) != null;
+        boolean fake = imported && !hasWeightAxis(context, fontName);
+        if (FontStore.prefsGetBool(context, boldKey)) {
+            return fake ? WEIGHT_BOLD_FAKE : WEIGHT_BOLD;
+        }
+        if (FontStore.prefsGetBool(context, semiKey)) {
+            return fake ? WEIGHT_SEMI_FAKE : WEIGHT_SEMI;
+        }
+        return WEIGHT_NORMAL;
     }
 
     /**
@@ -290,6 +328,11 @@ public void onReceive(Context context, Intent intent) {
         p.setColor(color);
         if (weight == WEIGHT_NORMAL) {
             p.setTypeface(tf);
+        } else if (weight == WEIGHT_SEMI_FAKE) {
+            // Fonte a style unique : contour fin ajoute au trait (epaisseur reglee
+            // dans drawFit, une fois la taille du texte connue).
+            p.setTypeface(tf);
+            p.setStyle(Paint.Style.FILL_AND_STROKE);
         } else if (weight == WEIGHT_SEMI) {
             if (tf == null) {
                 // Police systeme : sa graisse intermediaire ("medium").
@@ -307,6 +350,10 @@ public void onReceive(Context context, Intent intent) {
         } else if (tf == null) {
             // Police systeme : Android fournit directement sa version grasse.
             p.setTypeface(Typeface.DEFAULT_BOLD);
+        } else if (weight == WEIGHT_BOLD_FAKE) {
+            // Fonte a style unique (pas d'axe "wght") : gras artificiel force.
+            p.setTypeface(tf);
+            p.setFakeBoldText(true);
         } else {
             p.setTypeface(tf);
             // Police variable : on regle son axe de graisse (700 = gras).
@@ -366,6 +413,9 @@ public void onReceive(Context context, Intent intent) {
             size = 1f;
         }
         p.setTextSize(size);
+        if (p.getStyle() == Paint.Style.FILL_AND_STROKE) {
+            p.setStrokeWidth(size / 48f);   // semi-gras artificiel : moitie du gras (~size/24)
+        }
         p.getTextBounds(ref, 0, ref.length(), b);
 
         // Largeur d'une case de chiffre a la taille finale.

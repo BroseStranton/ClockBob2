@@ -332,6 +332,72 @@ private static byte[] sha256(File f) throws IOException {
         }
     }
 
+    /**
+     * Vrai si la fonte est variable avec un axe de graisse "wght" (table fvar).
+     * Android ne permet pas de le savoir de façon fiable : setFontVariationSettings
+     * renvoie true même sur une fonte statique. On lit donc l'en-tête du fichier.
+     * En cas de doute (fichier illisible), on répond false : gras artificiel.
+     */
+    public static boolean hasWeightAxis(File f) {
+        java.io.RandomAccessFile r = null;
+        try {
+            r = new java.io.RandomAccessFile(f, "r");
+            long base = 0;
+            int sig = r.readInt();
+            if (sig == 0x74746366) {              // 'ttcf' : collection, on prend la 1re fonte
+                r.skipBytes(4);                   // version
+                if (r.readInt() < 1) {
+                    return false;
+                }
+                base = r.readInt() & 0xFFFFFFFFL;
+                r.seek(base);
+                r.readInt();                      // signature de la fonte
+            }
+            int numTables = r.readUnsignedShort();
+            r.skipBytes(6);
+            long fvar = -1;
+            for (int i = 0; i < numTables; i++) {
+                int tag = r.readInt();
+                r.skipBytes(4);                   // somme de contrôle
+                long offset = r.readInt() & 0xFFFFFFFFL;
+                r.skipBytes(4);                   // longueur
+                if (tag == 0x66766172) {          // 'fvar'
+                    fvar = offset;
+                    break;
+                }
+            }
+            if (fvar < 0) {
+                return false;                     // pas de table fvar : fonte statique
+            }
+            r.seek(fvar + 4);
+            int axesOffset = r.readUnsignedShort();
+            r.skipBytes(2);
+            int axisCount = r.readUnsignedShort();
+            int axisSize = r.readUnsignedShort();
+            if (axisSize < 20 || axisCount > 64) {
+                return false;
+            }
+            for (int i = 0; i < axisCount; i++) {
+                r.seek(fvar + axesOffset + (long) i * axisSize);
+                if (r.readInt() == 0x77676874) {  // 'wght'
+                    return true;
+                }
+            }
+            return false;
+        } catch (IOException e) {
+            return false;
+        } catch (RuntimeException e) {
+            return false;
+        } finally {
+            if (r != null) {
+                try {
+                    r.close();
+                } catch (IOException ignored) {
+                }
+            }
+        }
+    }
+
     public static void deleteFont(Context context, String name) {
         File f = fontFile(context, name);
         if (f != null) {
