@@ -356,17 +356,13 @@ public void onReceive(Context context, Intent intent) {
             p.setFakeBoldText(true);
         } else {
             p.setTypeface(tf);
-            // Police variable : on regle son axe de graisse (700 = gras).
-            // Sans axe "wght", le reglage est refuse : gras simule par Android.
-            boolean ok;
+            // Police variable (axe "wght" confirme par weightOf) : on regle son axe
+            // de graisse (700 = gras). Jamais de gras artificiel ici : il est reserve
+            // aux fontes statiques (WEIGHT_BOLD_FAKE).
             try {
-                ok = p.setFontVariationSettings("'wght' 700");
+                p.setFontVariationSettings("'wght' 700");
             } catch (RuntimeException e) {
                 p.setTypeface(tf);
-                ok = false;
-            }
-            if (!ok) {
-                p.setFakeBoldText(true);
             }
         }
         return p;
